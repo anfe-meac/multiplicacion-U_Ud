@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multiplicación: Decimal (U.d) × Entero</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Nunito:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f8ff;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-family: 'Comic Neue', cursive;
+            text-align: center;
+        }
+
+        .custom-input-area {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            align-items: center;
+            background: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 650px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .input-group label {
+            font-weight: bold;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .input-decimal-wrapper {
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .input-decimal-wrapper span { margin: 0 5px; }
+
+        .custom-input-area input {
+            padding: 10px;
+            font-size: 20px;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            text-align: center;
+            font-family: 'Nunito', sans-serif;
+            font-weight: bold;
+            color: #2c3e50;
+            transition: all 0.3s ease;
+            width: 60px;
+        }
+
+        .custom-input-area input:focus {
+            border-color: #3498db; outline: none; box-shadow: 0 0 8px rgba(52, 152, 219, 0.3);
+        }
+
+        .custom-input-area button {
+            padding: 12px 25px; font-size: 16px; border: none; border-radius: 8px;
+            cursor: pointer; background-color: #27ae60; color: white; font-weight: bold;
+            transition: 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 18px; 
+        }
+
+        .custom-input-area button:hover { background-color: #2ecc71; transform: translateY(-2px); }
+
+        .error-message {
+            width: 100%; text-align: center; color: #e74c3c; font-weight: bold;
+            background-color: #fdedec; padding: 10px; border-radius: 6px; margin-top: 10px; display: none;
+        }
+
+        .app-container {
+            background: white; padding: 30px; border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1); max-width: 600px; width: 100%;
+        }
+
+        .po-text {
+            font-size: 22px; font-weight: bold; margin-bottom: 20px; text-align: center; color: #2980b9;
+        }
+
+        .math-board {
+            display: flex; flex-direction: column; align-items: center; position: relative;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 60px);
+            grid-template-rows: repeat(5, 60px);
+            border-collapse: collapse;
+            position: relative;
+            background: #fff;
+        }
+
+        .line-mul {
+            position: absolute; top: 240px; left: 0; width: 100%; height: 2px; background-color: black; z-index: 10;
+        }
+
+        .cell {
+            display: flex; justify-content: center; align-items: center;
+            font-size: 28px; font-weight: bold; border: 1px dashed #ccc; position: relative;
+        }
+
+        .grid .cell:nth-child(4n+1) { border-left: none; }
+        .grid .cell:nth-child(1), .grid .cell:nth-child(2), .grid .cell:nth-child(3), .grid .cell:nth-child(4) { border-top: none; }
+        
+        .header-d { background-color: #fdf1b8; }
+        .header-u { background-color: #a9dcf4; }
+        .header-dec { background-color: #f4c2cc; }
+
+        .cell input {
+            width: 80%; height: 80%; font-size: 28px; text-align: center; border: 2px solid transparent;
+            border-radius: 5px; font-family: 'Nunito', sans-serif; font-weight: bold;
+            background-color: #f9f9f9; outline: none; transition: 0.3s;
+        }
+
+        .cell input:focus { background-color: #fff; border-color: #3498db; box-shadow: 0 0 8px rgba(52,152,219,0.5); }
+        .cell input.correct { color: #27ae60; border-color: #27ae60; background-color: #eafaf1; }
+        .cell input.incorrect { color: #e74c3c; border-color: #e74c3c; background-color: #fdedec; }
+        
+        .carry-row .cell { border-bottom: 1px dashed #ccc; border-top: none; color: #d35400; font-size: 20px; }
+        .carry-row input { font-size: 20px; color: #d35400; }
+
+        .operator { font-size: 24px; border-right: none; }
+        
+        .decimal-point {
+            position: absolute;
+            right: -4px;
+            bottom: 5px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #e74c3c;
+            z-index: 5;
+        }
+        
+        .decimal-btn-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .btn-decimal {
+            width: 80%;
+            height: 80%;
+            font-size: 24px;
+            font-weight: bold;
+            border: 2px dashed #e74c3c;
+            border-radius: 5px;
+            background: #fff;
+            color: #e74c3c;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-decimal:hover { background: #fdedec; }
+        .btn-decimal.correct { border: 2px solid #27ae60; background: #eafaf1; color: #27ae60; }
+        
+        .feedback-area { margin-top: 20px; text-align: center; }
+        .step-explanation {
+            font-size: 18px; font-weight: bold; color: #2c3e50; background: #ecf0f1;
+            padding: 15px; border-radius: 10px; margin-bottom: 15px; white-space: pre-line; min-height: 80px;
+        }
+
+        .controls { display: flex; justify-content: center; gap: 10px; margin-top: 15px; }
+        .controls button {
+            padding: 10px 20px; font-size: 16px; border: none; border-radius: 8px; cursor: pointer;
+            background-color: #3498db; color: white; font-weight: bold; transition: 0.2s;
+        }
+        .controls button:hover { background-color: #2980b9; }
+        .highlight-col { background-color: rgba(241, 196, 15, 0.2) !important; }
+        .highlight-op { background-color: rgba(46, 204, 113, 0.2) !important; }
+        
+        .btn-anim { animation: pulse 1.5s infinite; }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(231, 76, 60, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>Multiplicación: Decimal (U.d) × Entero</h1>
+    
+    <div class="custom-input-area">
+        <div class="input-group">
+            <label>Multiplicando Decimal</label>
+            <div class="input-decimal-wrapper">
+                <input type="number" id="val-f1-u" value="3" min="0" max="9" placeholder="U">
+                <span>.</span>
+                <input type="number" id="val-f1-dec" value="4" min="0" max="9" placeholder="d">
+            </div>
+        </div>
+        <span style="font-weight: bold; font-size: 24px; margin-top: 18px;">×</span>
+        <div class="input-group">
+            <label>Multiplicador Entero</label>
+            <input type="number" id="val-f2" value="2" min="2" max="9" placeholder="1 cifra" style="width: 80px;">
+        </div>
+        <button id="btn-comenzar">Comenzar</button>
+        <div id="error-msg" class="error-message"></div>
+    </div>
+
+    <div class="app-container" id="app-container" style="display: none;">
+        <div id="po-text" class="po-text">PO: 3.4 × 2</div>
+
+        <div class="math-board">
+            <div class="grid" id="math-grid">
+                <div class="line-mul"></div>
+
+                <!-- 0: Fila Llevadas -->
+                <div class="cell carry-row empty"></div>
+                <div class="cell carry-row empty" id="c-d-cell"><input type="text" id="c-d" maxlength="1" disabled></div>
+                <div class="cell carry-row empty" id="c-u-cell"><input type="text" id="c-u" maxlength="1" disabled></div>
+                <div class="cell carry-row empty"></div>
+
+                <!-- 1: Cabeceras -->
+                <div class="cell empty"></div>
+                <div class="cell header-d">D</div>
+                <div class="cell header-u">U</div>
+                <div class="cell header-dec">d</div>
+
+                <!-- 2: Multiplicando Decimal -->
+                <div class="cell empty"></div>
+                <div class="cell empty"></div>
+                <div class="cell" id="f1-u" style="position:relative;">
+                    3<span class="decimal-point">.</span>
+                </div>
+                <div class="cell" id="f1-dec">4</div>
+
+                <!-- 3: Multiplicador Entero -->
+                <div class="cell operator">×</div>
+                <div class="cell empty"></div>
+                <div class="cell empty"></div>
+                <div class="cell" id="f2-u">2</div>
+
+                <!-- 4: Resultado -->
+                <div class="cell empty"></div>
+                <div class="cell" id="r-d-cell"><input type="text" id="r-d" maxlength="1" disabled style="display:none;"></div>
+                <div class="cell" id="r-u-cell" style="position:relative;">
+                    <div id="dot-btn-container" class="decimal-btn-container" style="display:none; position:absolute; right:-15px; bottom:5px; width:25px; height:25px; z-index:20;">
+                        <button id="btn-dot" class="btn-decimal">.</button>
+                    </div>
+                    <input type="text" id="r-u" maxlength="1" disabled>
+                    <span id="r-dot" class="decimal-point" style="display:none;">.</span>
+                </div>
+                <div class="cell" id="r-dec-cell"><input type="text" id="r-dec" maxlength="1" disabled></div>
+            </div>
+        </div>
+
+        <div class="feedback-area">
+            <div id="step-explanation" class="step-explanation"></div>
+            <div class="controls">
+                <button id="btn-check">Verificar Paso</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let f1_u, f1_dec, f2;
+        let phase = 0; // 0: d, 1: unidades, 2: decenas (si hay llevada), 3: punto
+        let expectedRes = 0;
+        let expectedCarry = 0;
+        let targetId = '';
+        let targetCarryId = '';
+        
+        function iniciarApp() {
+            let errorBox = document.getElementById('error-msg');
+            let strF1u = document.getElementById('val-f1-u').value.trim();
+            let strF1dec = document.getElementById('val-f1-dec').value.trim();
+            let strF2 = document.getElementById('val-f2').value.trim();
+
+            if (strF1u === '' || strF1dec === '' || strF2 === '') {
+                errorBox.innerText = "Completa todas las casillas."; errorBox.style.display = 'block'; return;
+            }
+
+            f1_u = parseInt(strF1u);
+            f1_dec = parseInt(strF1dec);
+            f2 = parseInt(strF2);
+
+            if (isNaN(f1_u) || isNaN(f1_dec) || isNaN(f2) || f1_u < 0 || f1_u > 9 || f1_dec < 0 || f1_dec > 9 || f2 < 2 || f2 > 9) {
+                errorBox.innerText = "Las unidades y décimas deben ser de 1 cifra (0-9). El multiplicador del 2 al 9."; errorBox.style.display = 'block'; return;
+            }
+
+            errorBox.style.display = 'none';
+            document.getElementById('app-container').style.display = 'block';
+            document.getElementById('po-text').innerText = "PO: " + f1_u + "." + f1_dec + " × " + f2;
+
+            document.getElementById('f1-u').innerHTML = f1_u + "<span class='decimal-point'>.</span>";
+            document.getElementById('f1-dec').innerText = f1_dec;
+            document.getElementById('f2-u').innerText = f2;
+
+            limpiarTablero();
+            phase = 0; expectedCarry = 0;
+            lanzarPaso();
+        }
+
+        function limpiarTablero() {
+            const inputs = ['c-u', 'c-d', 'r-dec', 'r-u', 'r-d'];
+            inputs.forEach(id => {
+                let el = document.getElementById(id);
+                if(el){ el.value = ''; el.disabled = true; el.classList.remove('correct', 'incorrect'); }
+            });
+            document.getElementById('r-d').style.display = 'none';
+            document.getElementById('btn-check').style.display = 'inline-block';
+            document.getElementById('dot-btn-container').style.display = 'none';
+            document.getElementById('r-dot').style.display = 'none';
+            
+            let btnDot = document.getElementById('btn-dot');
+            btnDot.classList.remove('correct', 'incorrect', 'btn-anim');
+            btnDot.disabled = false;
+        }
+
+        function limpiarHighlights() {
+            document.querySelectorAll('.cell').forEach(c => c.classList.remove('highlight-col', 'highlight-op'));
+        }
+
+        function lanzarPaso() {
+            limpiarHighlights();
+            let msg = '';
+            
+            if (phase === 0) {
+                // Multiplicar décimas
+                document.getElementById('f2-u').classList.add('highlight-op');
+                document.getElementById('f1-dec').classList.add('highlight-col');
+                document.getElementById('r-dec-cell').classList.add('highlight-col');
+                
+                let mul = f1_dec * f2;
+                expectedRes = mul % 10;
+                expectedCarry = Math.floor(mul / 10);
+                
+                targetId = 'r-dec';
+                targetCarryId = expectedCarry > 0 ? 'c-u' : '';
+                
+                msg = "Paso 1: Multiplicamos empezando por las décimas.\n" + f2 + " × " + f1_dec + " = " + mul + ".";
+                if(expectedCarry > 0) msg += "\nEscribe " + expectedRes + " en las décimas y lleva " + expectedCarry + " a las Unidades.";
+                else msg += "\nEscribe " + expectedRes + " en la columna de las décimas.";
+                
+            } else if (phase === 1) {
+                // Multiplicar unidades
+                document.getElementById('f2-u').classList.add('highlight-op');
+                document.getElementById('f1-u').classList.add('highlight-col');
+                document.getElementById('r-u-cell').classList.add('highlight-col');
+                
+                let mul = f1_u * f2 + expectedCarry;
+                expectedRes = mul % 10;
+                let nextCarry = Math.floor(mul / 10);
+                expectedCarry = nextCarry;
+                
+                targetId = 'r-u';
+                targetCarryId = expectedCarry > 0 ? 'c-d' : '';
+                
+                msg = "Paso 2: Multiplica por las Unidades.\n" + f2 + " × " + f1_u + " = " + (f1_u * f2) + ".";
+                if(expectedCarry > 0 || msg.includes("llevabas")) { // Solo por claridad
+                   // let's dynamically build the carried text
+                }
+                if (targetCarryId === 'c-d') {
+                     msg += " Más lo que llevabas = " + mul + ".\nEscribe " + expectedRes + " en las Unidades y lleva " + expectedCarry + " a las Decenas.";
+                } else if (mul !== f1_u * f2) {
+                     msg += " Más lo que llevabas = " + mul + ".\nEscribe " + expectedRes + " en las Unidades.";
+                } else {
+                     msg += "\nEscribe " + expectedRes + " en las Unidades.";
+                }
+                
+            } else if (phase === 2) {
+                // Si sobró llevada para las decenas
+                if (expectedCarry > 0) {
+                    expectedRes = expectedCarry;
+                    expectedCarry = 0;
+                    targetId = 'r-d';
+                    targetCarryId = '';
+                    
+                    document.getElementById('r-d').style.display = 'inline-block';
+                    document.getElementById('r-d-cell').classList.add('highlight-col');
+                    
+                    msg = "Paso 2.1: Como la multiplicación anterior superó 9, baja el " + expectedRes + " a la columna de las Decenas.";
+                } else {
+                    phase = 3;
+                    lanzarPaso();
+                    return;
+                }
+            } else if (phase === 3) {
+                // Punto Decimal
+                document.getElementById('f1-u').classList.add('highlight-col');
+                document.getElementById('r-u-cell').classList.add('highlight-col');
+                
+                document.getElementById('btn-check').style.display = 'none';
+                document.getElementById('dot-btn-container').style.display = 'flex';
+                document.getElementById('btn-dot').classList.add('btn-anim');
+                
+                msg = "Paso 3: ¡El Punto Decimal!\nComo el número original (" + f1_u + "." + f1_dec + ") tiene un decimal, el resultado también debe tener un decimal a la derecha del punto.\nHaz clic en el botón del punto rojo para colocarlo.";
+            }
+
+            document.getElementById('step-explanation').innerText = msg;
+            
+            if (phase < 3) {
+                let resInput = document.getElementById(targetId);
+                resInput.disabled = false;
+                resInput.focus();
+                
+                if (targetCarryId) {
+                    let carryInput = document.getElementById(targetCarryId);
+                    carryInput.disabled = false;
+                }
+            }
+        }
+
+        function checkStep() {
+            let resInput = document.getElementById(targetId);
+            let userVal = parseInt(resInput.value);
+            let okCarry = true;
+
+            if (targetCarryId) {
+                let carryInput = document.getElementById(targetCarryId);
+                let uCarry = parseInt(carryInput.value);
+                if (uCarry !== expectedCarry) {
+                    okCarry = false;
+                    carryInput.classList.add('incorrect');
+                } else {
+                    carryInput.classList.remove('incorrect');
+                    carryInput.classList.add('correct');
+                    carryInput.disabled = true;
+                }
+            }
+
+            let okRes = (userVal === expectedRes);
+            if (okRes) {
+                resInput.classList.remove('incorrect');
+                resInput.classList.add('correct');
+                resInput.disabled = true;
+            } else {
+                resInput.classList.add('incorrect');
+            }
+
+            if (okRes && okCarry) {
+                phase++;
+                lanzarPaso();
+            } else {
+                let eMsg = "Algo no cuadra. ";
+                if (!okRes) eMsg += "Verifica la multiplicación de la columna. ";
+                if (!okCarry) eMsg += "Verifica el número que debes llevar.";
+                let sep = document.getElementById('step-explanation');
+                if(!sep.innerText.includes("Algo no cuadra")) {
+                    sep.innerText = sep.innerText + "\n\n❌ " + eMsg;
+                }
+            }
+        }
+        
+        function checkDecimalPoint() {
+            let btnDot = document.getElementById('btn-dot');
+            btnDot.classList.remove('btn-anim');
+            btnDot.classList.add('correct');
+            btnDot.disabled = true;
+            
+            setTimeout(() => {
+                document.getElementById('dot-btn-container').style.display = 'none';
+                document.getElementById('r-dot').style.display = 'block';
+                
+                limpiarHighlights();
+                let fullVal = (f1_u + f1_dec / 10) * f2;
+                document.getElementById('step-explanation').innerText = "¡EXCELENTE! 🎉\nHas multiplicado el decimal correctamente.\n" + f1_u + "." + f1_dec + " × " + f2 + " = " + fullVal.toFixed(1);
+            }, 500);
+        }
+
+        // Asignación de eventos de forma robusta
+        document.getElementById('btn-comenzar').addEventListener('click', iniciarApp);
+        document.getElementById('btn-check').addEventListener('click', checkStep);
+        document.getElementById('btn-dot').addEventListener('click', checkDecimalPoint);
+
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    if (input.id === 'val-f1-u' || input.id === 'val-f1-dec' || input.id === 'val-f2') {
+                        iniciarApp();
+                    } else if (!input.disabled && phase < 3) {
+                        checkStep();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
